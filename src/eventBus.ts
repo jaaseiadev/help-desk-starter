@@ -20,4 +20,4 @@
  */
 
 // TODO — declare and export TICKET_CHANNEL
-export const TICKET_CHANNEL = ''
+export const TICKET_CHANNEL = ' helpdesk:ticket'

@@ -43,21 +43,80 @@
  */
 
 // TODO A — imports
+import { useState, type FormEvent } from "react";
+import type { Ticket } from "../types";
+import { TICKET_CHANNEL } from "../eventBus";
+
 
 interface TicketFormProps {
   onAdd: (ticket: any) => void;
 }
 
+type FormState = {
+    subject: string;
+    description: string;
+  }
+
 export default function TicketForm({ onAdd }: TicketFormProps) {
 
   // TODO B — form state ({ subject: '', description: '' })
+  const [form, setForm ] = useState<FormState>({
+    subject: '',
+    description: '',
+  })
 
   // TODO C — submitting flag
+  const [submitting, setSubmitting] = useState(false);
 
   // TODO D — handleSubmit
   async function handleSubmit(e: React.FormEvent<HTMLFormElement>) {
     e.preventDefault();
     // implement here
+
+    const subject = form.subject.trim();
+    const description = form.description.trim();
+
+    if(!subject || !description) return;
+
+    setSubmitting(true);
+    
+    try{
+      const response = await fetch(`${import.meta.env.VITE_API_URL}/tickets`, {
+        method: 'POST',
+        headers: {
+          'Content-Type' : 'application/json',
+        },
+        body: JSON.stringify({
+          subject,
+          description,
+          status: 'open',
+        })
+      })
+
+      if(!response.ok){
+        throw new Error(`Failed to create ticket: ${response.status}`);
+      }
+
+      const createdTicket: Ticket = await response.json();
+
+      window.dispatchEvent(
+        new CustomEvent(TICKET_CHANNEL, {
+          detail: {
+            type: 'submitted',
+            subject: createdTicket.subject,
+          },
+        })
+      )
+
+      setForm({
+        subject: '',
+        description: '',
+      })
+    }catch (error){
+      console.error('Error Submitting ticket:', error);
+    }finally{
+      setSubmitting(false)
+    }
   }
 
   return (
@@ -75,8 +134,13 @@ export default function TicketForm({ onAdd }: TicketFormProps) {
             className="form-input"
             type="text"
             placeholder="Briefly describe the issue…"
-            value={'' /* TODO B */}
-            onChange={undefined /* TODO B */}
+            value={form.subject}
+            onChange={(e) => 
+              setForm((current) => ({
+                ...current,
+                subject: e.target.value
+              }))
+            }
           />
         </div>
 
@@ -86,17 +150,22 @@ export default function TicketForm({ onAdd }: TicketFormProps) {
             id="description"
             className="form-textarea"
             placeholder="Provide more details…"
-            value={'' /* TODO B */}
-            onChange={undefined /* TODO B */}
+            value={form.description}
+            onChange={(e) => 
+              setForm((current) => ({
+                ...current,
+                description: e.target.value,
+              }))
+            }
           />
         </div>
 
         <button
-          className="submit-btn" /* TODO C: append ' loading' when submitting */
+          className={`submit-btn${submitting ? ' loading': ''}`}
           type="submit"
-          disabled={false /* TODO B & C */}
+          disabled={submitting}
         >
-          Submit Ticket {/* TODO C: change label when submitting */}
+          {submitting ? 'Submitting...': 'Submit Ticket'}
         </button>
 
       </form>
