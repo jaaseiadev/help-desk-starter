@@ -1,0 +1,22 @@
+{
+  "tickets": [
+    {
+      "id": "1",
+      "subject": "Cannot access the student portal",
+      "description": "Getting a 403 error when logging in.",
+      "status": "open"
+    },
+    {
+      "id": "2",
+      "subject": "Printer not working in Room 302",
+      "description": "The printer shows offline even though it is plugged in.",
+      "status": "resolved"
+    },
+    {
+      "id": "3",
+      "subject": "WiFi disconnects every 10 minutes",
+      "description": "My laptop keeps dropping connection in the library.",
+      "status": "open"
+    }
+  ]
+}
